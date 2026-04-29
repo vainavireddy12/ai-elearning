@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>AILearn — Personalized E-Learning</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #f5f5f5; color: #111; }
+    .app { max-width: 780px; margin: 0 auto; padding: 2rem 1.5rem; }
+    .header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 2rem; }
+    .brand { font-size: 20px; font-weight: 600; } .brand span { color: #185FA5; }
+    .avatar { width: 36px; height: 36px; border-radius: 50%; background: #B5D4F4; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 600; color: #0C447C; }
+    .user-badge { display: flex; align-items: center; gap: 8px; font-size: 14px; color: #555; }
+    .tabs { display: flex; gap: 4px; border-bottom: 1px solid #e0e0e0; margin-bottom: 1.5rem; }
+    .tab { padding: 10px 18px; font-size: 14px; cursor: pointer; border: none; background: none; color: #666; border-bottom: 2px solid transparent; margin-bottom: -1px; }
+    .tab.active { color: #185FA5; border-bottom-color: #185FA5; font-weight: 500; }
+    .section { display: none; } .section.active { display: block; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 1.5rem; }
+    .stat-card { background: #fff; border-radius: 10px; padding: 1rem; border: 1px solid #eee; }
+    .stat-label { font-size: 12px; color: #888; margin-bottom: 4px; }
+    .stat-value { font-size: 24px; font-weight: 600; color: #111; }
+    .stat-sub { font-size: 12px; color: #aaa; margin-top: 2px; }
+    .card { background: #fff; border: 1px solid #eee; border-radius: 12px; padding: 1rem 1.25rem; margin-bottom: 12px; }
+    .course-header { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+    .course-icon { width: 42px; height: 42px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 20px; flex-shrink: 0; }
+    .course-title { font-size: 15px; font-weight: 500; } .course-meta { font-size: 12px; color: #888; margin-top: 2px; }
+    .progress-bar { height: 6px; background: #f0f0f0; border-radius: 99px; overflow: hidden; }
+    .progress-fill { height: 100%; border-radius: 99px; transition: width 0.4s; }
+    .progress-row { display: flex; justify-content: space-between; margin-bottom: 6px; font-size: 12px; color: #888; }
+    .badge { display: inline-block; padding: 3px 10px; border-radius: 99px; font-size: 11px; font-weight: 500; }
+    .badge-blue { background: #E6F1FB; color: #185FA5; } .badge-green { background: #EAF3DE; color: #3B6D11; }
+    .badge-amber { background: #FAEEDA; color: #854F0B; } .badge-purple { background: #EEEDFE; color: #534AB7; }
+    .section-title { font-size: 16px; font-weight: 500; margin-bottom: 1rem; }
+    .rec-row { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid #f0f0f0; }
+    .rec-row:last-child { border-bottom: none; } .rec-info { flex: 1; }
+    .rec-title { font-size: 14px; font-weight: 500; } .rec-reason { font-size: 12px; color: #888; margin-top: 2px; }
+    .rec-icon { width: 36px; height: 36px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 18px; flex-shrink: 0; }
+    .start-btn { padding: 7px 14px; border-radius: 8px; border: 1px solid #ddd; background: none; font-size: 13px; cursor: pointer; color: #333; }
+    .start-btn:hover { background: #f5f5f5; }
+    .quiz-q { font-size: 16px; font-weight: 500; margin-bottom: 1rem; line-height: 1.5; }
+    .quiz-opts { display: flex; flex-direction: column; gap: 8px; margin-bottom: 1.5rem; }
+    .opt-btn { padding: 12px 16px; border: 1px solid #e0e0e0; border-radius: 10px; background: #fff; font-size: 14px; cursor: pointer; text-align: left; transition: all 0.15s; }
+    .opt-btn:hover { border-color: #aaa; background: #fafafa; }
+    .opt-btn.selected { border-color: #378ADD; background: #E6F1FB; color: #0C447C; }
+    .opt-btn.correct { border-color: #639922; background: #EAF3DE; color: #3B6D11; }
+    .opt-btn.wrong { border-color: #E24B4A; background: #FCEBEB; color: #A32D2D; }
+    .quiz-nav { display: flex; align-items: center; justify-content: space-between; }
+    .submit-btn { padding: 9px 22px; border-radius: 8px; border: none; background: #185FA5; color: #fff; font-size: 14px; cursor: pointer; font-weight: 500; }
+    .submit-btn:disabled { opacity: 0.4; cursor: default; }
+    .submit-btn:hover:not(:disabled) { background: #0C447C; }
+    .feedback { padding: 10px 14px; border-radius: 8px; font-size: 14px; margin-bottom: 1rem; }
+    .feedback.correct { background: #EAF3DE; color: #3B6D11; } .feedback.wrong { background: #FCEBEB; color: #A32D2D; }
+    .next-btn { padding: 8px 20px; border-radius: 8px; border: 1px solid #ccc; background: none; font-size: 14px; cursor: pointer; }
+    .quiz-result { text-align: center; padding: 2rem 1rem; }
+    .result-score { font-size: 52px; font-weight: 700; color: #185FA5; }
+    .result-label { font-size: 16px; color: #888; margin-top: 4px; }
+    .result-msg { font-size: 14px; color: #666; margin-top: 1rem; max-width: 320px; margin-left: auto; margin-right: auto; }
+    .sql-editor { width: 100%; padding: 12px; font-family: 'Courier New', monospace; font-size: 14px; border: 1px solid #ddd; border-radius: 8px; background: #1e1e2e; color: #cdd6f4; min-height: 80px; resize: vertical; }
+    .run-btn { margin-top: 8px; padding: 8px 20px; border-radius: 8px; border: none; background: #185FA5; color: #fff; font-size: 14px; cursor: pointer; font-weight: 500; }
+    .run-btn:hover { background: #0C447C; }
+    .result-table { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 13px; }
+    .result-table th { background: #f5f5f5; padding: 8px 12px; text-align: left; font-weight: 500; border: 1px solid #eee; }
+    .result-table td { padding: 8px 12px; border: 1px solid #eee; }
+    .result-table tr:nth-child(even) td { background: #fafafa; }
+    .lesson-block { margin-bottom: 1.5rem; }
+    .lesson-label { font-size: 12px; font-weight: 500; color: #185FA5; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 6px; }
+    .lesson-text { font-size: 14px; color: #444; line-height: 1.7; margin-bottom: 8px; }
+    .code-block { background: #1e1e2e; color: #cdd6f4; padding: 12px 16px; border-radius: 8px; font-family: 'Courier New', monospace; font-size: 13px; line-height: 1.6; margin-top: 6px; }
+    .keyword { color: #89b4fa; } .string { color: #a6e3a1; } .comment { color: #6c7086; }
+    .nav-btns { display: flex; gap: 8px; margin-top: 1.5rem; }
+  </style>
+</head>
+<body>
+<div class="app">
+  <div class="header">
+    <div class="brand"><span>AI</span>Learn — SQL &amp; Databases</div>
+    <div class="user-badge">
+      <div class="avatar">VR</div>
+      <span>Vainvai Reddy</span>
+    </div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab active" onclick="switchTab('learn',this)">Learn</button>
+    <button class="tab" onclick="switchTab('playground',this)">SQL Playground</button>
+    <button class="tab" onclick="switchTab('quiz',this)">Quiz</button>
+    <button class="tab" onclick="switchTab('progress',this)">Progress</button>
+  </div>
+
+  <!-- LEARN -->
+  <div id="learn" class="section active">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem">
+      <div>
+        <span class="badge badge-blue">Module 1 of 8</span>
+        <div class="section-title" style="margin-top:8px;margin-bottom:0">Introduction to databases &amp; SQL</div>
+      </div>
+      <span id="lesson-counter" style="font-size:13px;color:#888">Lesson 1 / 4</span>
+    </div>
+    <div class="progress-bar" style="margin-bottom:1.5rem"><div class="progress-fill" id="lesson-progress" style="width:25%;background:#185FA5"></div></div>
+    <div id="lesson-content" class="card"></div>
+    <div class="nav-btns">
+      <button class="next-btn" id="prev-lesson" onclick="changeLesson(-1)" style="display:none">← Previous</button>
+      <button class="submit-btn" id="next-lesson" onclick="changeLesson(1)">Next lesson →</button>
+    </div>
+  </div>
+
+  <!-- PLAYGROUND -->
+  <div id="playground" class="section">
+    <div class="card">
+      <div class="section-title" style="margin-bottom:4px">SQL playground</div>
+      <p style="font-size:13px;color:#888;margin-bottom:1rem">Write and run SQL queries against a live in-memory database. Tables: <code>students</code>, <code>courses</code>, <code>enrollments</code></p>
+      <textarea class="sql-editor" id="sql-input">SELECT * FROM students;</textarea>
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px">
+        <button class="run-btn" onclick="runSQL()">Run query</button>
+        <button class="next-btn" onclick="loadSnippet('select')">SELECT example</button>
+        <button class="next-btn" onclick="loadSnippet('where')">WHERE example</button>
+        <button class="next-btn" onclick="loadSnippet('join')">JOIN example</button>
+        <button class="next-btn" onclick="loadSnippet('agg')">Aggregate example</button>
+      </div>
+      <div id="sql-output" style="margin-top:1rem"></div>
+    </div>
+  </div>
+
+  <!-- QUIZ -->
+  <div id="quiz" class="section">
+    <div class="card">
+      <div class="section-title" style="margin-bottom:1rem">Module 1 quiz</div>
+      <div id="quiz-body"></div>
+    </div>
+  </div>
+
+  <!-- PROGRESS -->
+  <div id="progress" class="section">
+    <div class="grid-2">
+      <div class="stat-card"><div class="stat-label">Lessons done</div><div class="stat-value" id="p-lessons">0 / 4</div></div>
+      <div class="stat-card"><div class="stat-label">Quiz score</div><div class="stat-value" id="p-score">--</div></div>
+      <div class="stat-card"><div class="stat-label">Queries run</div><div class="stat-value" id="p-queries">0</div></div>
+      <div class="stat-card"><div class="stat-label">Module status</div><div class="stat-value" id="p-status">In progress</div></div>
+    </div>
+    <div class="card">
+      <div class="section-title" style="margin-bottom:1rem">Module roadmap</div>
+      <div id="roadmap"></div>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.10.3/sql-wasm.js"></script>
+<script>
+const lessons = [
+  { title:"What is a database?", label:"Concept", content:`<p class="lesson-text">A <strong>database</strong> is an organised collection of structured data stored electronically. Think of it like a super-powered spreadsheet that can store millions of rows, relate data across multiple tables, and answer complex questions instantly.</p><p class="lesson-text">Databases power almost every app you use — Instagram stores posts, YouTube stores videos, your bank stores transactions — all in databases.</p><div class="code-block"><span class="comment">-- Two common types:</span><br>Relational DB  → MySQL, PostgreSQL, SQLite (tables + rows)<br>Non-relational → MongoDB, Firebase (documents/JSON)</div>` },
+  { title:"What is SQL?", label:"Language", content:`<p class="lesson-text"><strong>SQL</strong> (Structured Query Language) is the language you use to talk to a relational database. You write SQL statements to create, read, update, and delete data — known as <strong>CRUD</strong> operations.</p><div class="code-block"><span class="keyword">SELECT</span> name, age <span class="keyword">FROM</span> students;<br><span class="comment">-- Reads name and age from the students table</span></div><p class="lesson-text" style="margin-top:12px">SQL is case-insensitive for keywords, but convention is to write them in UPPERCASE for readability.</p>` },
+  { title:"Tables, rows & columns", label:"Structure", content:`<p class="lesson-text">Data in a relational database lives in <strong>tables</strong>. Each table has:</p><ul style="font-size:14px;color:#444;line-height:2;margin-left:1.2rem;margin-bottom:12px"><li><strong>Columns</strong> — define what kind of data is stored (name, age, email)</li><li><strong>Rows</strong> — each row is one record (one student, one course)</li><li><strong>Primary key</strong> — a unique ID for each row</li></ul><div class="code-block"><span class="comment">-- students table</span><br>id | name          | age | city<br>---+---------------+-----+-----------<br> 1 | Vainvai Reddy |  21 | Hyderabad<br> 2 | Arjun Kumar   |  22 | Bangalore</div>` },
+  { title:"Your first SELECT query", label:"Hands-on", content:`<p class="lesson-text">The <strong>SELECT</strong> statement is how you read data from a table. It's the most used SQL command.</p><div class="code-block"><span class="keyword">SELECT</span> * <span class="keyword">FROM</span> students;<br><span class="comment">-- * means "all columns"</span><br><br><span class="keyword">SELECT</span> name, city <span class="keyword">FROM</span> students;<br><span class="comment">-- only get name and city columns</span><br><br><span class="keyword">SELECT</span> name <span class="keyword">FROM</span> students <span class="keyword">WHERE</span> city = <span class="string">'Hyderabad'</span>;<br><span class="comment">-- filter rows by condition</span></div><p class="lesson-text" style="margin-top:12px">Head to the <strong>SQL Playground</strong> tab to try these yourself on a live database!</p>` }
+];
+
+const questions = [
+  { q:"What does SQL stand for?", opts:["Structured Query Language","Simple Query Lookup","Stored Query Logic","Sequential Query Layer"], ans:0, exp:"SQL = Structured Query Language — the standard language for relational databases." },
+  { q:"Which SQL keyword retrieves data from a table?", opts:["GET","FETCH","SELECT","READ"], ans:2, exp:"SELECT is the fundamental command to read/retrieve data." },
+  { q:"What is a primary key?", opts:["The first column in any table","A unique identifier for each row","The column used for sorting","A foreign table reference"], ans:1, exp:"A primary key uniquely identifies each row — no two rows can have the same primary key." },
+  { q:"Which symbol selects ALL columns in SQL?", opts:["#","@","*","&"], ans:2, exp:"SELECT * FROM table; — the asterisk * means 'all columns'." },
+  { q:"What does WHERE do in a SQL query?", opts:["Sorts the results","Limits the number of rows","Filters rows by a condition","Groups rows together"], ans:2, exp:"WHERE filters rows — only rows matching the condition are returned." }
+];
+
+const modules = ["Intro to databases & SQL","SELECT & filtering","JOINs & relationships","Aggregations & GROUP BY","Subqueries","Indexes & performance","Transactions","Database design"];
+
+let curLesson = 0, sqlDb = null, queriesRun = 0, quizScore = null;
+let qCurrent = 0, qSelected = null, qAnswered = false, qScore = 0;
+
+function switchTab(name, el) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.getElementById(name).classList.add('active');
+  el.classList.add('active');
+  if (name === 'progress') updateProgress();
+  if (name === 'quiz' && qCurrent === 0) renderQuiz();
+}
+
+function renderLesson() {
+  const l = lessons[curLesson];
+  document.getElementById('lesson-content').innerHTML = `<div class="lesson-block"><div class="lesson-label">${l.label}</div><h3 style="font-size:17px;font-weight:500;margin-bottom:12px">${l.title}</h3>${l.content}</div>`;
+  document.getElementById('lesson-counter').textContent = `Lesson ${curLesson+1} / ${lessons.length}`;
+  document.getElementById('lesson-progress').style.width = `${Math.round(((curLesson+1)/lessons.length)*100)}%`;
+  document.getElementById('prev-lesson').style.display = curLesson > 0 ? '' : 'none';
+  document.getElementById('next-lesson').textContent = curLesson < lessons.length-1 ? 'Next lesson →' : 'Take the quiz →';
+}
+
+function changeLesson(dir) {
+  if (dir === 1 && curLesson >= lessons.length-1) {
+    document.querySelectorAll('.tab')[2].click();
+    return;
+  }
+  curLesson = Math.max(0, Math.min(lessons.length-1, curLesson+dir));
+  renderLesson();
+}
+
+async function initDB() {
+  try {
+    const SQL = await initSqlJs({ locateFile: f => `https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.10.3/${f}` });
+    sqlDb = new SQL.Database();
+    sqlDb.run(`CREATE TABLE students (id INTEGER PRIMARY KEY, name TEXT, age INTEGER, city TEXT, gpa REAL);`);
+    sqlDb.run(`INSERT INTO students VALUES (1,'Vainvai Reddy',21,'Hyderabad',8.06),(2,'Arjun Kumar',22,'Bangalore',7.8),(3,'Priya Sharma',20,'Chennai',8.5),(4,'Rahul Singh',23,'Delhi',7.2),(5,'Ananya Patel',21,'Pune',9.1);`);
+    sqlDb.run(`CREATE TABLE courses (id INTEGER PRIMARY KEY, name TEXT, credits INTEGER, instructor TEXT);`);
+    sqlDb.run(`INSERT INTO courses VALUES (1,'Python Basics',4,'Dr. Mehta'),(2,'Web Development',3,'Prof. Rao'),(3,'SQL & Databases',4,'Dr. Iyer'),(4,'Data Structures',4,'Prof. Sharma');`);
+    sqlDb.run(`CREATE TABLE enrollments (id INTEGER PRIMARY KEY, student_id INTEGER, course_id INTEGER, grade TEXT);`);
+    sqlDb.run(`INSERT INTO enrollments VALUES (1,1,1,'A'),(2,1,3,'A+'),(3,2,2,'B+'),(4,3,1,'A'),(5,3,4,'A+'),(6,4,2,'B'),(7,5,3,'A+');`);
+  } catch(e) { console.error(e); }
+}
+
+function runSQL() {
+  const query = document.getElementById('sql-input').value.trim();
+  const out = document.getElementById('sql-output');
+  if (!sqlDb) { out.innerHTML = `<p style="color:#E24B4A;font-size:13px">Database loading... please wait a moment and try again.</p>`; return; }
+  try {
+    const result = sqlDb.exec(query);
+    queriesRun++;
+    if (!result.length) { out.innerHTML = `<p style="color:#3B6D11;font-size:13px;padding:8px;background:#EAF3DE;border-radius:6px">Query executed successfully. No rows returned.</p>`; return; }
+    const {columns, values} = result[0];
+    let html = `<p style="font-size:12px;color:#888;margin-bottom:6px">${values.length} row(s) returned</p><div style="overflow-x:auto"><table class="result-table"><thead><tr>${columns.map(c=>`<th>${c}</th>`).join('')}</tr></thead><tbody>${values.map(r=>`<tr>${r.map(v=>`<td>${v??'NULL'}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+    out.innerHTML = html;
+  } catch(e) {
+    out.innerHTML = `<p style="color:#E24B4A;font-size:13px;padding:8px;background:#FCEBEB;border-radius:6px">Error: ${e.message}</p>`;
+  }
+}
+
+function loadSnippet(type) {
+  const snippets = {
+    select:`SELECT * FROM students;`,
+    where:`SELECT name, gpa FROM students\nWHERE city = 'Hyderabad' AND gpa > 7.5;`,
+    join:`SELECT s.name, c.name AS course, e.grade\nFROM enrollments e\nJOIN students s ON e.student_id = s.id\nJOIN courses c ON e.course_id = c.id;`,
+    agg:`SELECT city, COUNT(*) AS total_students, ROUND(AVG(gpa),2) AS avg_gpa\nFROM students\nGROUP BY city\nORDER BY avg_gpa DESC;`
+  };
+  document.getElementById('sql-input').value = snippets[type];
+}
+
+function renderQuiz() {
+  const qb = document.getElementById('quiz-body');
+  if (qCurrent >= questions.length) {
+    const pct = Math.round((qScore/questions.length)*100);
+    quizScore = pct;
+    const msg = pct>=80?"Excellent! You're ready for Module 2.":pct>=60?"Good job! Review the missed concepts.":"Revisit the lessons and try again.";
+    qb.innerHTML = `<div class="quiz-result"><div class="result-score">${pct}%</div><div class="result-label">${qScore} of ${questions.length} correct</div><div class="result-msg">${msg}</div><button class="submit-btn" style="margin-top:1.5rem" onclick="resetQuiz()">Retry quiz</button></div>`;
+    return;
+  }
+  const q = questions[qCurrent];
+  qb.innerHTML = `<div style="margin-bottom:1rem"><span class="badge badge-blue">Q${qCurrent+1} of ${questions.length}</span></div><div class="quiz-q">${q.q}</div><div class="quiz-opts" id="opts"></div><div id="fb"></div><div class="quiz-nav"><span style="font-size:13px;color:#888">Score: ${qScore}</span><button class="submit-btn" id="sbtn" onclick="submitQ()" disabled>Submit</button></div>`;
+  const opts = document.getElementById('opts');
+  q.opts.forEach((o,i)=>{ const b=document.createElement('button'); b.className='opt-btn'; b.textContent=o; b.onclick=()=>selectQ(i); opts.appendChild(b); });
+}
+
+function selectQ(i) {
+  if (qAnswered) return;
+  qSelected=i;
+  document.querySelectorAll('.opt-btn').forEach((b,idx)=>b.className='opt-btn'+(idx===i?' selected':''));
+  document.getElementById('sbtn').disabled=false;
+}
+
+function submitQ() {
+  if (qSelected===null||qAnswered) return;
+  qAnswered=true;
+  const q=questions[qCurrent];
+  document.querySelectorAll('.opt-btn').forEach((b,i)=>{ if(i===q.ans) b.className='opt-btn correct'; else if(i===qSelected&&qSelected!==q.ans) b.className='opt-btn wrong'; });
+  const ok=qSelected===q.ans; if(ok) qScore++;
+  document.getElementById('fb').innerHTML=`<div class="feedback ${ok?'correct':'wrong'}" style="margin-bottom:1rem">${ok?'Correct! ':'Not quite. '}${q.exp}</div>`;
+  document.getElementById('sbtn').style.display='none';
+  const nb=document.createElement('button'); nb.className='next-btn'; nb.textContent=qCurrent<questions.length-1?'Next →':'See results →';
+  nb.onclick=()=>{ qCurrent++; qSelected=null; qAnswered=false; renderQuiz(); };
+  document.querySelector('.quiz-nav').appendChild(nb);
+}
+
+function resetQuiz() { qCurrent=0;qSelected=null;qAnswered=false;qScore=0;quizScore=null;renderQuiz(); }
+
+function updateProgress() {
+  document.getElementById('p-lessons').textContent=`${curLesson+1} / ${lessons.length}`;
+  document.getElementById('p-score').textContent=quizScore!==null?quizScore+'%':'--';
+  document.getElementById('p-queries').textContent=queriesRun;
+  document.getElementById('p-status').textContent=quizScore>=80?'Complete':'In progress';
+  const rm=document.getElementById('roadmap');
+  rm.innerHTML=modules.map((m,i)=>`<div style="display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid #f0f0f0${i===modules.length-1?';border-bottom:none':''}"><div style="width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;flex-shrink:0;${i===0?'background:#185FA5;color:#fff':i<3?'background:#f0f0f0;color:#999':'background:#f5f5f5;color:#ccc'}">${i+1}</div><span style="font-size:14px;color:${i===0?'#111':i<3?'#555':'#bbb'}">${m}</span>${i===0?'<span class="badge badge-blue" style="margin-left:auto">Current</span>':i===1||i===2?'<span class="badge badge-amber" style="margin-left:auto">Up next</span>':''}</div>`).join('');
+}
+
+renderLesson();
+initDB();
+</script>
+</body>
+</html>
